@@ -6,8 +6,10 @@ import model.table.ServisTableModel;
 import util.BusyAware;
 import util.Format;
 import view.Theme;
+import view.component.ColorButton;
 import view.component.Dialogs;
 import view.component.FormPanel;
+import view.component.HasHeader;
 import view.component.PageHeader;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
@@ -25,7 +27,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTable;
 
 /** View sub-modul "Pembayaran Servis" (Menu Pembayaran). */
-public class PembayaranServisPanel extends JPanel implements BusyAware {
+public class PembayaranServisPanel extends JPanel implements BusyAware, HasHeader {
 
     private final PageHeader header = new PageHeader("Pembayaran Servis", "Servis berstatus Selesai yang belum dibayar");
     private final JTable tblServis = new JTable();
@@ -33,9 +35,9 @@ public class PembayaranServisPanel extends JPanel implements BusyAware {
     private final JLabel lblServis = new JLabel("-");
     private final JLabel lblTagihan = new JLabel(Format.rupiah(0));
     private final JComboBox<MetodeBayar> cmbMetode = new JComboBox<>(MetodeBayar.values());
-    private final JButton btnBayar = new JButton("Proses Pembayaran");
-    private final JButton btnRefresh = new JButton("Muat Ulang");
-    private final JButton btnBatalkan = new JButton("Batalkan Pembayaran");
+    private final JButton btnBayar = ColorButton.of("Proses Pembayaran");
+    private final JButton btnRefresh = ColorButton.of("Muat Ulang");
+    private final JButton btnBatalkan = ColorButton.of("Batalkan Pembayaran");
 
     private boolean busy;
     private boolean servisSelected;
@@ -43,7 +45,7 @@ public class PembayaranServisPanel extends JPanel implements BusyAware {
 
     public PembayaranServisPanel() {
         super(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
         Theme.styleTable(tblServis);
         Theme.styleTable(tblRiwayat);
 
@@ -136,6 +138,9 @@ public class PembayaranServisPanel extends JPanel implements BusyAware {
     public void addBayarListener(ActionListener l) { btnBayar.addActionListener(l); }
 
     public void addBatalkanListener(ActionListener l) { btnBatalkan.addActionListener(l); }
+
+    @Override
+    public PageHeader getHeader() { return header; }
 
     @Override
     public void setBusy(boolean busy) {

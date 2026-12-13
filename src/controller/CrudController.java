@@ -54,9 +54,9 @@ public abstract class CrudController<T extends Identifiable, V extends CrudPanel
     private void bind() {
         view.addCariListener(e -> {
             keyword = view.getKeyword();
+            model.resetPage();
             load();
         });
-        view.addRefreshListener(e -> load());
         view.addTambahListener(e -> tambah());
         view.addUbahListener(e -> ubah());
         view.addHapusListener(e -> hapus());

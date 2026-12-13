@@ -8,10 +8,12 @@ import model.table.PenjualanTableModel;
 import util.BusyAware;
 import util.Format;
 import view.Theme;
+import view.component.ColorButton;
 import view.component.Combos;
 import view.component.Dialogs;
 import view.component.FormPanel;
 import view.component.OptionRenderers;
+import view.component.HasHeader;
 import view.component.PageHeader;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
@@ -32,7 +34,7 @@ import javax.swing.JTable;
 import javax.swing.SpinnerNumberModel;
 
 /** View sub-modul "Penjualan Barang" (Menu Pembayaran): keranjang + riwayat penjualan. */
-public class PenjualanBarangPanel extends JPanel implements BusyAware {
+public class PenjualanBarangPanel extends JPanel implements BusyAware, HasHeader {
 
     private final PageHeader header = new PageHeader("Penjualan Barang", "Jual laptop, sparepart, dan aksesoris langsung dari counter");
     private final JTable tblKeranjang = new JTable();
@@ -42,12 +44,12 @@ public class PenjualanBarangPanel extends JPanel implements BusyAware {
     private final JSpinner spnJumlah = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
     private final JComboBox<MetodeBayar> cmbMetode = new JComboBox<>(MetodeBayar.values());
     private final JLabel lblTotal = new JLabel(Format.rupiah(0));
-    private final JButton btnTambah = new JButton("Tambah ke Keranjang");
-    private final JButton btnHapusItem = new JButton("Hapus Item");
-    private final JButton btnKosongkan = new JButton("Kosongkan");
-    private final JButton btnSimpan = new JButton("Simpan Penjualan");
-    private final JButton btnRefresh = new JButton("Muat Ulang");
-    private final JButton btnBatalkan = new JButton("Batalkan Penjualan");
+    private final JButton btnTambah = ColorButton.of("Tambah ke Keranjang");
+    private final JButton btnHapusItem = ColorButton.of("Hapus Item");
+    private final JButton btnKosongkan = ColorButton.of("Kosongkan");
+    private final JButton btnSimpan = ColorButton.of("Simpan Penjualan");
+    private final JButton btnRefresh = ColorButton.of("Muat Ulang");
+    private final JButton btnBatalkan = ColorButton.of("Batalkan Penjualan");
 
     private boolean busy;
     private boolean keranjangTerisi;
@@ -56,7 +58,7 @@ public class PenjualanBarangPanel extends JPanel implements BusyAware {
 
     public PenjualanBarangPanel() {
         super(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
         cmbPelanggan.setRenderer(OptionRenderers.withEmptyText("Pelanggan umum"));
         cmbBarang.setRenderer(OptionRenderers.barang(""));
         Theme.styleTable(tblKeranjang);
@@ -185,6 +187,9 @@ public class PenjualanBarangPanel extends JPanel implements BusyAware {
     public void addSimpanListener(ActionListener l) { btnSimpan.addActionListener(l); }
 
     public void addBatalkanListener(ActionListener l) { btnBatalkan.addActionListener(l); }
+
+    @Override
+    public PageHeader getHeader() { return header; }
 
     @Override
     public void setBusy(boolean busy) {

@@ -8,10 +8,12 @@ import model.table.ServisTableModel;
 import util.BusyAware;
 import util.Format;
 import view.Theme;
+import view.component.ColorButton;
 import view.component.Combos;
 import view.component.Dialogs;
 import view.component.FormPanel;
 import view.component.OptionRenderers;
+import view.component.HasHeader;
 import view.component.PageHeader;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
@@ -34,13 +36,13 @@ import javax.swing.SpinnerNumberModel;
  * View sub-modul "Proses Servis" (Menu Servis): memilih servis, menambah layanan / suku cadang,
  * lalu mengubah status pengerjaan.
  */
-public class ProsesServisPanel extends JPanel implements BusyAware {
+public class ProsesServisPanel extends JPanel implements BusyAware, HasHeader {
 
     private static final String SEMUA = "Semua status";
 
     private final PageHeader header = new PageHeader("Proses Servis", "Catat layanan & suku cadang yang dipakai, lalu ubah status pengerjaan");
     private final JComboBox<Object> cmbFilter = new JComboBox<>();
-    private final JButton btnRefresh = new JButton("Muat Ulang");
+    private final JButton btnRefresh = ColorButton.of("Muat Ulang");
     private final JTable tblServis = new JTable();
     private final JTable tblDetail = new JTable();
     private final JLabel lblInfo = new JLabel("Pilih servis pada tabel di atas.");
@@ -48,10 +50,10 @@ public class ProsesServisPanel extends JPanel implements BusyAware {
     private final JComboBox<Layanan> cmbLayanan = new JComboBox<>();
     private final JComboBox<Barang> cmbBarang = new JComboBox<>();
     private final JSpinner spnJumlah = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
-    private final JButton btnTambahDetail = new JButton("Tambah Detail");
-    private final JButton btnHapusDetail = new JButton("Hapus Detail");
-    private final JButton btnMulai = new JButton("Mulai Dikerjakan");
-    private final JButton btnSelesai = new JButton("Tandai Selesai");
+    private final JButton btnTambahDetail = ColorButton.of("Tambah Detail");
+    private final JButton btnHapusDetail = ColorButton.of("Hapus Detail");
+    private final JButton btnMulai = ColorButton.of("Mulai Dikerjakan");
+    private final JButton btnSelesai = ColorButton.of("Tandai Selesai");
 
     private boolean busy;
     private boolean canEditDetail;
@@ -61,7 +63,7 @@ public class ProsesServisPanel extends JPanel implements BusyAware {
 
     public ProsesServisPanel() {
         super(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
         cmbFilter.addItem(SEMUA);
         for (StatusServis s : StatusServis.values()) {
@@ -211,6 +213,9 @@ public class ProsesServisPanel extends JPanel implements BusyAware {
     public void addMulaiListener(ActionListener l) { btnMulai.addActionListener(l); }
 
     public void addSelesaiListener(ActionListener l) { btnSelesai.addActionListener(l); }
+
+    @Override
+    public PageHeader getHeader() { return header; }
 
     @Override
     public void setBusy(boolean busy) {

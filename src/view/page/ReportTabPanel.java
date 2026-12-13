@@ -4,6 +4,7 @@ import model.ReportTable;
 import model.table.ReportTableModel;
 import util.BusyAware;
 import view.Theme;
+import view.component.ColorButton;
 import view.component.DateField;
 import view.component.Dialogs;
 import view.component.PageHeader;
@@ -28,15 +29,15 @@ public class ReportTabPanel extends JPanel implements BusyAware {
     private final PageHeader header;
     private final DateField txtDari = new DateField();
     private final DateField txtSampai = new DateField();
-    private final JButton btnTampil = new JButton("Tampilkan");
-    private final JButton btnCsv = new JButton("Ekspor CSV");
+    private final JButton btnTampil = ColorButton.of("Tampilkan");
+    private final JButton btnCsv = ColorButton.of("Ekspor CSV");
     private final JTable table = new JTable();
     private final ReportTableModel model = new ReportTableModel();
     private final JLabel lblSummary = new JLabel(" ");
 
     public ReportTabPanel(String title, String subtitle) {
         super(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         header = new PageHeader(title, subtitle);
         txtDari.setDate(LocalDate.now().minusDays(30));
         txtSampai.setDate(LocalDate.now());

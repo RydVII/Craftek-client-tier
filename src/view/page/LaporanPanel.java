@@ -20,6 +20,7 @@ public class LaporanPanel extends JPanel {
 
     public LaporanPanel() {
         super(new BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 20, 14, 20));
         tabs.addTab("Servis", servis);
         tabs.addTab("Penjualan", penjualan);
         tabs.addTab("Pendapatan", pendapatan);

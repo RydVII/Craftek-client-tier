@@ -2,7 +2,7 @@ package view.page;
 
 import model.Supplier;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
 
@@ -21,7 +21,7 @@ public class SupplierPanel extends CrudPanel<Supplier> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Supplier", txtId);
         f.addRow("Nama Supplier *", txtNama);
         f.addRow("No. HP", txtNoHp);

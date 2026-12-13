@@ -31,15 +31,15 @@ Craftek-client-tier/
     │       └── memory/             ← implementasi demo di memori + data contoh
     │
     ├── view/                       ══ V : VIEW ══════════════════════════════════
-    │   ├── MainFrame.java          ← menu bar 6 modul + CardLayout + status bar
+    │   ├── MainFrame.java          ← sidebar biru 6 menu + CardLayout + status bar
     │   ├── Page.java  Theme.java   ← daftar halaman, FlatLaf
-    │   ├── component/              ← CrudPanel, FormPanel, DateField, PageHeader, dll
+    │   ├── component/              ← CrudPanel, FormGrid, PageTabs, ColorButton, DateField, PageHeader, dll
     │   └── page/                   ← 1 panel per sub-modul (+ Dashboard, Laporan)
     │
     ├── controller/                 ══ C : CONTROLLER ════════════════════════════
     │   ├── CrudController.java     ← controller CRUD generik
     │   ├── MainController.java     ← membuat View+Controller tiap halaman (lazy)
-    │   └── Pelanggan..., Barang..., ProsesServis..., Pembayaran..., Penjualan..., Laporan...
+    │   └── Pelanggan..., Barang..., ProsesServis..., Pembayaran..., Penjualan..., Laporan..., Dashboard
     │
     ├── util/                       ← AsyncTask (SwingWorker), Validator, Format, Money, Json (Gson), ...
     └── config/AppConfig.java       ← membaca app.properties
@@ -78,7 +78,7 @@ stok_masuk, servis, detail_servis, pembayaran, penjualan, detail_penjualan`.
 | Library | Dipakai di |
 |---------|-----------|
 | **FlatLaf** | `view/Theme.java` — look & feel modern, warna aksen, sudut membulat. Tema lain (mis. `FlatDarkLaf`, tema IntelliJ) cukup mengganti `FlatLightLaf.setup()`; warna kustom di `Theme` perlu disesuaikan bila memakai tema gelap. |
-| **MigLayout** | `view/component/FormPanel`, `PageHeader`, `view/page/DashboardPanel` (kolom kartu 3/2/1 mengikuti lebar jendela) |
+| **MigLayout** | `view/component/FormGrid`, `FormPanel`, `PageHeader`, `MainFrame` (sidebar), `view/page/DashboardPanel` (kartu 4/2/1 dan 3/2/1 kolom mengikuti lebar jendela) |
 | **Gson** | `util/Json.java` — konversi entity ⇄ JSON (tanggal ISO), disiapkan untuk gateway `remote` |
 
 ## Menyambungkan ke application-tier
@@ -99,7 +99,7 @@ larangan hapus data yang masih dipakai FK) seharusnya berada di Service/DAO appl
 | (4) MVC di client-tier | `src/model`, `src/view`, `src/controller` |
 | CRUD (sisi client) | `controller/CrudController` → `model/gateway/CrudGateway` |
 | SwingWorker | `util/AsyncTask` (dipakai semua controller; indikator loading di `PageHeader`) |
-| UI responsif (bonus) | `view/component/CrudPanel.placeForm()` (form kanan ↔ bawah), `DashboardPanel`, MigLayout, `JSplitPane` |
+| UI responsif (bonus) | `DashboardPanel` (jumlah kolom kartu mengikuti lebar jendela), MigLayout, `JSplitPane` |
 | Report (bonus) | `LaporanController` + `ReportTabPanel` — 4 laporan + ekspor CSV (PDF/Jasper belum) |
 | WebSocket realtime | belum disertakan; `app.properties` sudah memuat `realtime.url` |
 
@@ -107,6 +107,14 @@ Berkas yang representatif sebagai bukti kode MVC di laporan: Model → `model/Pe
 `model/table/PelangganTableModel.java`; View → `view/page/PelangganPanel.java`,
 `view/component/CrudPanel.java`; Controller → `controller/CrudController.java`,
 `controller/PelangganController.java`.
+
+## Tampilan (mengikuti mockup laporan)
+- **Sidebar** biru di kiri (6 menu; klik "CRAFTEK COMPUTER" untuk ke Beranda), **tab sub-modul** di bawah judul
+  (mis. *Data Pelanggan | Data Perangkat*), pemasangannya oleh `MainController.register()` lewat `HasHeader` + `PageTabs`.
+- Halaman CRUD: pencarian -> tabel **berpaginasi** (10 baris, tombol Prev/Next; logika halaman di `ListTableModel`)
+  -> kotak **Form** abu-abu di bawah tabel dengan tombol Tambah / Ubah / Hapus / Bersihkan (`CrudPanel`, `FormGrid`, `ColorButton`).
+- **Beranda**: 4 kartu statistik (servis hari ini, sedang dikerjakan, stok menipis, pendapatan hari ini) dihitung
+  `DashboardController` lewat gateway, ditambah kartu "Menu utama" yang bisa diklik.
 
 ## Catatan
 - Data contoh fiktif; mode `memory` menyimpan data hanya selama aplikasi berjalan.

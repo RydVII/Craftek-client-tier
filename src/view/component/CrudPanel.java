@@ -3,13 +3,12 @@ package view.component;
 import model.table.ListTableModel;
 import util.BusyAware;
 import view.Theme;
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.event.ActionListener;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -19,49 +18,51 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import net.miginfocom.swing.MigLayout;
 
 /**
- * Kerangka View untuk satu sub-modul CRUD: judul, pencarian, tabel, form, dan tombol.
+ * Kerangka View untuk satu sub-modul CRUD, mengikuti mockup laporan:
+ * judul + tab sub-modul, kotak pencarian, tabel berpaginasi (Prev / Next),
+ * lalu kotak "Form ..." di bawah tabel dengan tombol Tambah / Ubah / Hapus / Bersihkan.
  *
  * <p>View hanya menampilkan dan meneruskan event; tidak ada logika bisnis / akses data.
  * Controller mendaftarkan listener tombol dan membaca isian lewat getter pada subclass.</p>
  *
- * <p><b>Responsif:</b> bila lebar panel &ge; {@value #BREAKPOINT} px, form berada di sisi kanan tabel;
- * bila lebih sempit, form pindah ke bawah tabel.</p>
- *
  * <p>Subclass wajib memanggil {@link #initUI()} di akhir konstruktornya.</p>
  */
-public abstract class CrudPanel<T> extends JPanel implements BusyAware {
+public abstract class CrudPanel<T> extends JPanel implements BusyAware, HasHeader {
 
-    private static final int BREAKPOINT = 960;
+    /** Jumlah baris per halaman pada tabel. */
+    private static final int PAGE_SIZE = 10;
 
     private final PageHeader header;
-    private final JTextField txtCari = new JTextField(20);
-    private final JButton btnCari = new JButton("Cari");
-    private final JButton btnRefresh = new JButton("Muat Ulang");
+    private final JTextField txtCari = new JTextField(24);
+    private final JButton btnCari = ColorButton.blue("Cari");
     protected final JTable table;
     private final JScrollPane tableScroll;
-    private final JLabel lblJumlah = new JLabel(" ");
-    private final JPanel formCard = new JPanel(new BorderLayout());
-    private final JButton btnTambah = new JButton("Tambah");
-    private final JButton btnUbah = new JButton("Ubah");
-    private final JButton btnHapus = new JButton("Hapus");
-    private final JButton btnReset = new JButton("Reset");
+    private final JLabel lblHalaman = new JLabel(" ");
+    private final JButton btnPrev = ColorButton.gray("< Prev");
+    private final JButton btnNext = ColorButton.gray("Next >");
+    private final RoundedPanel formCard = new RoundedPanel(new BorderLayout(0, 10), Theme.PANEL_GRAY, Theme.BORDER, 12);
+    private final JButton btnTambah = ColorButton.green("Tambah");
+    private final JButton btnUbah = ColorButton.blue("Ubah");
+    private final JButton btnHapus = ColorButton.red("Hapus");
+    private final JButton btnReset = ColorButton.gray("Bersihkan");
     private final String title;
 
+    private ListTableModel<T> pagedModel;
     private boolean busy;
     private boolean editMode;
-    private boolean formOnSide = true;
-    private boolean placed;
 
     protected CrudPanel(String title, String subtitle) {
-        super(new BorderLayout(10, 10));
+        super(new BorderLayout(0, 10));
         this.title = title;
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
         header = new PageHeader(title, subtitle);
         table = createTable();
         Theme.styleTable(table);
         tableScroll = new JScrollPane(table);
+        tableScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         txtCari.addActionListener(e -> btnCari.doClick());
     }
 
@@ -70,7 +71,7 @@ public abstract class CrudPanel<T> extends JPanel implements BusyAware {
         return new JTable();
     }
 
-    /** Isi form (komponen isian) milik sub-modul. */
+    /** Isi form (komponen isian) milik sub-modul; gunakan {@link FormGrid}. */
     protected abstract JComponent createFormContent();
 
     /** Mengosongkan isian form ke kondisi data baru. */
@@ -79,67 +80,85 @@ public abstract class CrudPanel<T> extends JPanel implements BusyAware {
     /** Menampilkan data terpilih pada form. */
     public abstract void fillForm(T entity);
 
+    @Override
+    public PageHeader getHeader() {
+        return header;
+    }
+
     /** Wajib dipanggil subclass setelah seluruh field-nya dibuat. */
     protected final void initUI() {
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        toolbar.add(new JLabel("Pencarian:"));
+        // --- atas: judul/tab + pencarian
+        txtCari.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Cari data ...");
+        txtCari.setPreferredSize(new Dimension(300, 30));
+        JPanel toolbar = new JPanel(new MigLayout("insets 0, gap 6"));
         toolbar.add(txtCari);
         toolbar.add(btnCari);
-        toolbar.add(btnRefresh);
-        JPanel north = new JPanel(new BorderLayout());
+        JPanel north = new JPanel(new BorderLayout(0, 4));
         north.add(header, BorderLayout.NORTH);
         north.add(toolbar, BorderLayout.CENTER);
         add(north, BorderLayout.NORTH);
 
-        JPanel center = new JPanel(new BorderLayout(0, 4));
+        // --- tengah: tabel + paginasi
+        lblHalaman.setForeground(Theme.MUTED);
+        lblHalaman.setFont(lblHalaman.getFont().deriveFont(11f));
+        JPanel pagerButtons = new JPanel(new MigLayout("insets 0, gap 6"));
+        pagerButtons.add(btnPrev);
+        pagerButtons.add(btnNext);
+        JPanel pager = new JPanel(new BorderLayout());
+        pager.add(lblHalaman, BorderLayout.WEST);
+        pager.add(pagerButtons, BorderLayout.EAST);
+        JPanel center = new JPanel(new BorderLayout(0, 6));
         center.add(tableScroll, BorderLayout.CENTER);
-        lblJumlah.setForeground(Theme.MUTED);
-        center.add(lblJumlah, BorderLayout.SOUTH);
+        center.add(pager, BorderLayout.SOUTH);
         add(center, BorderLayout.CENTER);
 
-        JScrollPane formScroll = new JScrollPane(createFormContent());
-        formScroll.setBorder(null);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 6));
+        btnPrev.addActionListener(e -> {
+            if (pagedModel != null) {
+                pagedModel.prevPage();
+            }
+        });
+        btnNext.addActionListener(e -> {
+            if (pagedModel != null) {
+                pagedModel.nextPage();
+            }
+        });
+
+        // --- bawah: kotak form
+        JLabel lblForm = new JLabel("Form " + title.replaceFirst("^(Data|Daftar) ", ""));
+        lblForm.setFont(lblForm.getFont().deriveFont(Font.BOLD, 14f));
+        JPanel buttons = new JPanel(new MigLayout("insets 0, gap 8"));
+        buttons.setOpaque(false);
         buttons.add(btnTambah);
         buttons.add(btnUbah);
         buttons.add(btnHapus);
         buttons.add(btnReset);
-        formCard.setBorder(BorderFactory.createTitledBorder("Form " + title));
-        formCard.add(formScroll, BorderLayout.CENTER);
+        formCard.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        formCard.add(lblForm, BorderLayout.NORTH);
+        formCard.add(createFormContent(), BorderLayout.CENTER);
         formCard.add(buttons, BorderLayout.SOUTH);
+        add(formCard, BorderLayout.SOUTH);
 
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                placeForm();
-            }
-        });
-        placeForm();
         setEditMode(false);
-    }
-
-    /** Menempatkan form di kanan (layar lebar) atau di bawah (layar sempit). */
-    private void placeForm() {
-        boolean wide = getWidth() == 0 || getWidth() >= BREAKPOINT;
-        if (placed && wide == formOnSide) {
-            return;
-        }
-        remove(formCard);
-        formCard.setPreferredSize(wide ? new Dimension(390, 10) : new Dimension(10, 270));
-        add(formCard, wide ? BorderLayout.EAST : BorderLayout.SOUTH);
-        formOnSide = wide;
-        placed = true;
-        revalidate();
-        repaint();
     }
 
     // ------------------------------------------------------------------ API untuk Controller
 
     public void setTableModel(ListTableModel<T> model) {
+        pagedModel = model;
+        model.setPageSize(PAGE_SIZE);
         table.setModel(model);
         Theme.applyColumnWidths(table, model);
-        lblJumlah.setText(model.getRowCount() + " data");
-        model.addTableModelListener(e -> lblJumlah.setText(model.getRowCount() + " data"));
+        model.addTableModelListener(e -> updatePager());
+        updatePager();
+    }
+
+    private void updatePager() {
+        if (pagedModel == null) {
+            return;
+        }
+        lblHalaman.setText("Halaman " + (pagedModel.getPage() + 1) + " dari " + pagedModel.getPageCount()
+                + "   |   " + pagedModel.getTotalRows() + " data");
+        refreshButtons();
     }
 
     public String getKeyword() {
@@ -164,8 +183,6 @@ public abstract class CrudPanel<T> extends JPanel implements BusyAware {
     }
 
     public void addCariListener(ActionListener l) { btnCari.addActionListener(l); }
-
-    public void addRefreshListener(ActionListener l) { btnRefresh.addActionListener(l); }
 
     public void addTambahListener(ActionListener l) { btnTambah.addActionListener(l); }
 
@@ -195,7 +212,8 @@ public abstract class CrudPanel<T> extends JPanel implements BusyAware {
         btnHapus.setEnabled(!busy && editMode);
         btnReset.setEnabled(!busy);
         btnCari.setEnabled(!busy);
-        btnRefresh.setEnabled(!busy);
+        btnPrev.setEnabled(!busy && pagedModel != null && pagedModel.hasPrevPage());
+        btnNext.setEnabled(!busy && pagedModel != null && pagedModel.hasNextPage());
     }
 
     // ------------------------------------------------------------------ Dialog

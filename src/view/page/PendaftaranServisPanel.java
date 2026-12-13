@@ -8,7 +8,7 @@ import util.Format;
 import view.component.Combos;
 import view.component.CrudPanel;
 import view.component.DateField;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
@@ -33,7 +33,7 @@ public class PendaftaranServisPanel extends CrudPanel<Servis> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Servis", txtId);
         f.addRow("Perangkat *", cmbPerangkat);
         f.addRow("Teknisi *", cmbTeknisi);

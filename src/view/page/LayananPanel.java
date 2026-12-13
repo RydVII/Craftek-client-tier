@@ -2,7 +2,7 @@ package view.page;
 
 import model.Layanan;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
@@ -25,7 +25,7 @@ public class LayananPanel extends CrudPanel<Layanan> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Layanan", txtId);
         f.addRow("Nama Layanan *", txtNama);
         f.addRow("Kategori", cmbKategori);

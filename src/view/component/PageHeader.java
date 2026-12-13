@@ -6,29 +6,39 @@ import javax.swing.JProgressBar;
 import net.miginfocom.swing.MigLayout;
 import view.Theme;
 
-/** Judul halaman + indikator loading (aktif saat SwingWorker berjalan). */
+/**
+ * Judul halaman + (opsional) tab sub-modul + indikator loading (aktif saat SwingWorker berjalan).
+ * Subtitle ditampilkan sebagai tooltip pada judul.
+ */
 public class PageHeader extends JPanel {
 
+    private final JLabel lblTitle;
     private final JProgressBar progress = new JProgressBar();
+    private final JPanel tabsHolder = new JPanel(new java.awt.BorderLayout());
 
     public PageHeader(String title, String subtitle) {
-        super(new MigLayout("insets 0 0 6 0, fillx", "[grow][]", "[]"));
-        JLabel lblTitle = new JLabel(title);
+        super(new MigLayout("insets 0 0 8 0, fillx, wrap 2", "[grow][]", "[]6[]"));
+        lblTitle = new JLabel(title);
         lblTitle.setFont(Theme.TITLE);
         lblTitle.setForeground(Theme.PRIMARY);
-        JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(Theme.SUBTITLE);
-        lblSub.setForeground(Theme.MUTED);
-
-        JPanel text = new JPanel(new MigLayout("insets 0, wrap 1, gapy 0", "[grow]"));
-        text.setOpaque(false);
-        text.add(lblTitle);
-        text.add(lblSub);
+        lblTitle.setToolTipText(subtitle);
 
         progress.setIndeterminate(true);
         progress.setVisible(false);
-        add(text, "growx");
+        tabsHolder.setOpaque(false);
+
+        add(lblTitle, "growx");
         add(progress, "w 130!, h 8!, aligny center");
+        add(tabsHolder, "span 2, growx");
+    }
+
+    /** Memasang tab sub-modul di bawah judul; judul halaman menjadi nama menu utamanya. */
+    public void setTabs(PageTabs tabs) {
+        lblTitle.setText(tabs.getGroup());
+        tabsHolder.removeAll();
+        tabsHolder.add(tabs, java.awt.BorderLayout.WEST);
+        revalidate();
+        repaint();
     }
 
     public void setBusy(boolean busy) {

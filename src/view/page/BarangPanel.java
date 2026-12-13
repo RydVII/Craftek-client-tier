@@ -5,7 +5,7 @@ import model.KategoriBarang;
 import model.table.BarangTableModel;
 import view.Theme;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import java.awt.Color;
 import java.awt.Component;
 import javax.swing.JComboBox;
@@ -51,7 +51,7 @@ public class BarangPanel extends CrudPanel<Barang> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Barang", txtId);
         f.addRow("Nama Barang *", txtNama);
         f.addRow("Kategori *", cmbKategori);

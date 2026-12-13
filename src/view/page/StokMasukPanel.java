@@ -6,7 +6,7 @@ import model.Supplier;
 import view.component.Combos;
 import view.component.CrudPanel;
 import view.component.DateField;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
@@ -30,7 +30,7 @@ public class StokMasukPanel extends CrudPanel<StokMasuk> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Stok Masuk", txtId);
         f.addRow("Supplier *", cmbSupplier);
         f.addRow("Barang *", cmbBarang);

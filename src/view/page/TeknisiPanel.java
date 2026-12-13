@@ -2,7 +2,7 @@ package view.page;
 
 import model.Teknisi;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
@@ -24,7 +24,7 @@ public class TeknisiPanel extends CrudPanel<Teknisi> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Teknisi", txtId);
         f.addRow("Nama *", txtNama);
         f.addRow("No. HP", txtNoHp);

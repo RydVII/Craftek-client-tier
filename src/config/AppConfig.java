@@ -14,7 +14,7 @@ import java.util.Properties;
  */
 public final class AppConfig {
 
-    public static final String APP_TITLE = "Craftek Computer - Sistem Manajemen Servis Laptop / Counter";
+    public static final String APP_TITLE = "Aplikasi Manajemen Counter Laptop — Craftek Computer";
 
     private static final Properties PROPS = new Properties();
 

@@ -4,7 +4,7 @@ import model.Pelanggan;
 import model.Perangkat;
 import view.component.Combos;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -27,7 +27,7 @@ public class PerangkatPanel extends CrudPanel<Perangkat> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
+        FormGrid f = new FormGrid();
         f.addRow("ID Perangkat", txtId);
         f.addRow("Pelanggan *", cmbPelanggan);
         f.addRow("Merk *", txtMerk);

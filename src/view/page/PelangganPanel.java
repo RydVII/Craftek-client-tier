@@ -2,14 +2,13 @@ package view.page;
 
 import model.Pelanggan;
 import view.component.CrudPanel;
-import view.component.FormPanel;
+import view.component.FormGrid;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
 
 /** View sub-modul "Pelanggan" (Menu Data Pelanggan). */
 public class PelangganPanel extends CrudPanel<Pelanggan> {
 
-    private final JTextField txtId = readOnlyField("(otomatis)");
     private final JTextField txtNama = new JTextField();
     private final JTextField txtNoHp = new JTextField();
     private final JTextField txtAlamat = new JTextField();
@@ -21,17 +20,15 @@ public class PelangganPanel extends CrudPanel<Pelanggan> {
 
     @Override
     protected JComponent createFormContent() {
-        FormPanel f = new FormPanel();
-        f.addRow("ID Pelanggan", txtId);
+        FormGrid f = new FormGrid();
         f.addRow("Nama *", txtNama);
         f.addRow("No. HP", txtNoHp);
-        f.addRow("Alamat", txtAlamat);
+        f.addWide("Alamat", txtAlamat);
         return f.done();
     }
 
     @Override
     public void clearForm() {
-        txtId.setText("(otomatis)");
         txtNama.setText("");
         txtNoHp.setText("");
         txtAlamat.setText("");
@@ -40,7 +37,6 @@ public class PelangganPanel extends CrudPanel<Pelanggan> {
 
     @Override
     public void fillForm(Pelanggan p) {
-        txtId.setText(p.getIdPelanggan());
         txtNama.setText(p.getNama());
         txtNoHp.setText(p.getNoHp() == null ? "" : p.getNoHp());
         txtAlamat.setText(p.getAlamat() == null ? "" : p.getAlamat());

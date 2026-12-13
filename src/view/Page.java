@@ -13,8 +13,8 @@ import java.util.Set;
 public enum Page {
     BERANDA("Beranda", null, "beranda"),
 
-    PELANGGAN("Pelanggan", "Data Pelanggan", "pelanggan"),
-    PERANGKAT("Perangkat", "Data Pelanggan", "perangkat"),
+    PELANGGAN("Data Pelanggan", "Data Pelanggan", "pelanggan"),
+    PERANGKAT("Data Perangkat", "Data Pelanggan", "perangkat"),
 
     LAYANAN("Daftar Layanan", "Layanan", "layanan"),
 
@@ -67,6 +67,16 @@ public enum Page {
             }
         }
         return new ArrayList<>(result);
+    }
+
+    /** Halaman pertama pada satu menu utama (yang dibuka saat item sidebar diklik). */
+    public static Page first(String group) {
+        for (Page p : values()) {
+            if (group.equals(p.group)) {
+                return p;
+            }
+        }
+        throw new IllegalArgumentException("Menu tidak dikenal: " + group);
     }
 
     public static List<Page> inGroup(String group) {
